@@ -1,4 +1,4 @@
-Lando and Drupal need to be configured with the Croydon and/or BHCC databases to run the migrations locally. You will also need to install the 'localgov_legacy_migrations` module using Composer with `composer require localgovdrupal/localgov_legacy_migrations:dev-develop`; the develop branch currently has all outstanding merge requests in.
+Lando and Drupal need to be configured with the Croydon and/or BHCC databases to run the migrations locally. You will also need to install the 'localgov_legacy_migrations' module using Composer with `composer require localgovdrupal/localgov_legacy_migrations:dev-develop`; the develop branch currently has all outstanding merge requests in.
 
 Once setup you can run the migrations with:
 
