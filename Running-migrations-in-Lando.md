@@ -293,6 +293,8 @@ $databases['croydon']['default'] = array (
   'prefix' => '',
   'collation' => 'utf8mb4_general_ci',
 );
+
+// Change this so the migration key points to the migration to run.
 $databases['migration'] = $databases['croydon'];
 
 /**
