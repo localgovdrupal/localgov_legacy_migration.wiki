@@ -13,7 +13,13 @@ Once setup you can run the migrations with:
 # Check migration status
 lando drush ms
 # Run migrations
-lando drush mim --group=localgov_migration 
+lando drush mim --group=localgov_migration
+```
+
+Sometimes it is useful to migrate only one item:
+```
+# Migrate user with uid 1234 only
+lando drush migrate:import users --idlist=1234:en
 ```
 
 ## Example .lando.yml file
