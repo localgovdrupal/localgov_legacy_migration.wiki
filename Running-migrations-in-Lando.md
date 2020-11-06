@@ -1,10 +1,10 @@
-Lando and Drupal need to be configured with the Croydon and/or BHCC databases to run the migrations locally. You will also need to install the 'localgov_legacy_migration' module using Composer with `composer require localgovdrupal/localgov_legacy_migration:dev-develop`; the develop branch currently has all outstanding merge requests in.
+Lando and Drupal need to be configured with the Croydon and/or BHCC databases to run the migrations locally. You will also need to install the 'localgov_legacy_migration' module using Composer with `composer require localgovdrupal/localgov_legacy_migration`.
 
 Import the databases for migration with something like:
 
 ```
 lando db-import --host=bhcc bhcc.sql.gz
-lando db-import --host=croydon croydin.sql.gz
+lando db-import --host=croydon croydon.sql.gz
 ```
 
 Once setup you can run the migrations with:
@@ -22,34 +22,10 @@ Sometimes it is useful to migrate only one item:
 lando drush migrate:import users --idlist=1234:en
 ```
 
-## Example .lando.yml file
+## Example .lando.local.yml file
 
 ```yml
-name: localgov
-recipe: drupal8
-config:
-  xdebug: true
-  webroot: web
-  php: '7.2'
-proxy:
-  mailhog:
-    - mail.localgov.lndo.site
-  adminer:
-    - adminer.localgov.lndo.site
 services:
-  appserver:
-    overrides:
-      environment:
-        DRUSH_OPTIONS_ROOT: '/app/web'
-        DRUSH_OPTIONS_URI: 'http://localgov.lndo.site'
-        PHP_IDE_CONFIG: "serverName=appserver"
-        SIMPLETEST_DB: 'mysql://database:database@database/database'
-        MINK_DRIVER_ARGS_WEBDRIVER: '["chrome", { "chromeOptions": { "w3c": false } }, "http://chromedriver:4444/wd/hub"]'
-  database:
-    creds:
-      user: database
-      password: database
-      database: database
   bhcc:
     type: mysql
     creds:
@@ -62,73 +38,6 @@ services:
       user: database
       password: database
       database: database
-  mailhog:
-    type: mailhog
-    hogfrom:
-      - appserver
-    portforward: true
-  adminer:
-    type: compose
-    services:
-      image: dehy/adminer
-      command: '/bin/s6-svscan /etc/services.d'
-    portforward: true
-  node:
-    type: 'node:10'
-    globals:
-      gulp-cli: latest
-    overrides:
-      ports:
-      - '3050:3050'
-  chromedriver:
-    type: compose
-    services:
-      image: robcherry/docker-chromedriver:latest
-      environment:
-        CHROMEDRIVER_WHITELISTED_IPS: ""
-        CHROMEDRIVER_URL_BASE: "/wd/hub"
-      security_opt:
-        - seccomp:unconfined
-      expose:
-        - '4444'
-      command: ["/usr/local/bin/supervisord", "-c", "/etc/supervisord.conf"]
-tooling:
-  deprecated:
-    service: appserver
-    cmd: 'bash -c "/app/bin/phpstan analyse -c /app/phpstan.neon /app/web/profiles/contrib/localgov/ /app/web/modules/contrib/localgov_*/  /app/web/themes/contrib/localgov_theme/"'
-  drush:
-    service: appserver
-    cmd: '/app/bin/drush'
-  phpcs:
-    service: appserver
-    cmd: '/app/bin/phpcs'
-  phix:
-    service: appserver
-    cmd: '/app/bin/phpcbf'
-  phpstan:
-    service: appserver
-    cmd: '/app/bin/phpstan'
-  phpunit:
-    service: appserver
-    cmd: '/app/bin/phpunit --testdox'
-  xdebug-on:
-    service: appserver
-    description: Enable xdebug for apache.
-    cmd: "docker-php-ext-enable xdebug && /etc/init.d/apache2 reload"
-    user: root
-  xdebug-off:
-    service: appserver
-    description: Disable xdebug for apache.
-    cmd: "rm /usr/local/etc/php/conf.d/docker-php-ext-xdebug.ini && /etc/init.d/apache2 reload"
-    user: root
-  gulp:
-    service: node
-  node:
-    service: node
-  npm:
-    service: node
-  yarn:
-    service: node
 ```
 
 ## Example settings.local.php
